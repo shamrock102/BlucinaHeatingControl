@@ -1,0 +1,885 @@
+[
+    {
+        "id": "dd73eb783de5436b",
+        "type": "tab",
+        "label": "Zajištění systému",
+        "disabled": false,
+        "info": "Sedm DS18B20 přes EVOK. Do globálních proměnných teplota_1 až teplota_7 se ukládají jen platné hodnoty. Při pojmenování čidla upravte název uzlu i názvy obou globálních proměnných v Change uzlu."
+    },
+    {
+        "id": "38deb868bd3540d6",
+        "type": "tab",
+        "label": "Řízení kotle",
+        "disabled": false,
+        "info": "Blučina: RO2.1 čerpadlo ručně, RO2.2 OPEN, RO2.3 CLOSE. EVOK sequencer a prodleva 1000 ms od potvrzení obou relé OFF. AUTO po startu vypnuta."
+    },
+    {
+        "id": "d0ffd62eb722457e",
+        "type": "subflow",
+        "name": "Servo 3-point",
+        "info": "",
+        "category": "",
+        "in": [
+            {
+                "x": 80,
+                "y": 160,
+                "wires": [
+                    {
+                        "id": "f48213c12654443d"
+                    }
+                ]
+            }
+        ],
+        "out": [
+            {
+                "x": 720,
+                "y": 160,
+                "wires": [
+                    {
+                        "id": "f48213c12654443d",
+                        "port": 1
+                    }
+                ]
+            }
+        ],
+        "env": [],
+        "meta": {},
+        "color": "#DDAA99"
+    },
+    {
+        "id": "c32a2b45cce840db",
+        "type": "subflow",
+        "name": "Servo control",
+        "info": "",
+        "category": "",
+        "in": [
+            {
+                "x": 80,
+                "y": 160,
+                "wires": [
+                    {
+                        "id": "c7ea36d4bb534ecd"
+                    }
+                ]
+            }
+        ],
+        "out": [
+            {
+                "x": 720,
+                "y": 120,
+                "wires": [
+                    {
+                        "id": "c7ea36d4bb534ecd",
+                        "port": 0
+                    }
+                ]
+            },
+            {
+                "x": 720,
+                "y": 240,
+                "wires": [
+                    {
+                        "id": "c7ea36d4bb534ecd",
+                        "port": 1
+                    }
+                ]
+            }
+        ],
+        "env": [],
+        "meta": {},
+        "color": "#DDAA99"
+    },
+    {
+        "id": "4f5ca90e2af8be1c",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false,
+        "allowDebugView": true
+    },
+    {
+        "id": "5db830f53375afa7",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "f670fca4587bb793",
+        "type": "ui-page",
+        "name": "Kotlový okruh",
+        "ui": "4f5ca90e2af8be1c",
+        "path": "/kotlovy-okruh",
+        "icon": "fire",
+        "layout": "grid",
+        "theme": "5db830f53375afa7",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": 0,
+                "cols": 3
+            },
+            {
+                "name": "Tablet",
+                "px": 576,
+                "cols": 6
+            },
+            {
+                "name": "Small Desktop",
+                "px": 768,
+                "cols": 9
+            },
+            {
+                "name": "Desktop",
+                "px": 1024,
+                "cols": 12
+            }
+        ],
+        "tabs": [],
+        "untabbedGroups": "tabs",
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "6b55a21868b738a1",
+        "type": "ui-group",
+        "name": "Čerpadlo",
+        "page": "f670fca4587bb793",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "8097b7c86f092d31",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.41.0"
+        }
+    },
+    {
+        "id": "ff34d834d1d04d4f",
+        "type": "ui-group",
+        "name": "Regulace serva",
+        "page": "f670fca4587bb793",
+        "width": 6,
+        "height": 1,
+        "order": 2,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "f48213c12654443d",
+        "type": "function",
+        "z": "d0ffd62eb722457e",
+        "name": "Prodleva + blokování RO2.2/RO2.3",
+        "func": "// ============================================================\n// SERVO 3-POINT – OVLÁDÁNÍ RELÉ PŘES EVOK\n// ============================================================\n\n// Adresa EVOK API.\nconst B = \"http://127.0.0.1:8080\";\n\n\n// Přiřazení relé.\n\nconst REL = {\n    pump:  \"2_01\",   // Kotlové čerpadlo\n    open:  \"2_02\",   // Otevírání – ochlazování kotle\n    close: \"2_03\"    // Zavírání – ohřívání kotle\n};\n\n\n// Minimální prodleva mezi pohyby serva v milisekundách.\nconst DEAD = 1000;\n\nconst now = Date.now();\n\n\n// ============================================================\n// NAČTENÍ VNITŘNÍHO STAVU OVLADAČE\n// ============================================================\n\nlet s = context.get(\"driver\") || {\n\n    // Provozní stav ovladače.\n    phase: \"idle\",\n\n    // Poslední potvrzený stav relé.\n    feedback: null,\n    at: 0,\n\n    // Čas od potvrzeného vypnutí obou směrových relé.\n    offSince: null,\n\n    // Rozpracovaný HTTP požadavek.\n    pending: null,\n\n    // Fronta povelů pro zastavení serva.\n    queue: [],\n\n    // Požadovaný následující pohyb.\n    target: null,\n\n    // Aktuálně probíhající pohyb.\n    motion: null,\n\n    // Požadovaný stav čerpadla.\n    pumpJob: null,\n\n    // Blokování ovladače při poruše.\n    locked: false,\n    stopFailed: false,\n    fault: \"\",\n\n    // Informace o dokončeném pohybu.\n    done: null\n\n};\n\n\n// ============================================================\n// POMOCNÉ PROMĚNNÉ\n// ============================================================\n\n// Výstupní HTTP požadavek.\nlet req = null;\n\n// V tomto průchodu byl načten aktuální stav relé.\nlet polled = false;\n\n// Po dokončení povelu ihned vyčíst stav relé.\nlet followPoll = false;\n\n\n// ============================================================\n// FUNKCE – KONTROLA AKTUÁLNOSTI STAVU RELÉ\n// ============================================================\n\n// Poslední známý stav nesmí být starší než 3,5 sekundy.\n\nconst fresh = () =>\n    s.feedback !== null &&\n    now - s.at <= 3500;\n\n\n// ============================================================\n// FUNKCE – VYTVOŘENÍ HTTP POŽADAVKU PRO EVOK\n// ============================================================\n\nfunction tx(kind, path, body, extra = {}) {\n\n    // Jedinečný identifikátor požadavku.\n    const token =\n        now + \"-\" + Math.random().toString(36).slice(2);\n\n\n    // Evidence rozpracovaného požadavku.\n\n    s.pending = {\n        kind: kind,\n        token: token,\n        at: now,\n        ...extra\n    };\n\n\n    // Sestavení zprávy pro HTTP Request node.\n\n    req = {\n\n        _drive: token,\n\n        url: B + path,\n\n        method: body === undefined\n            ? \"GET\"\n            : \"POST\",\n\n        requestTimeout: 3000,\n\n        headers: {\n            \"Content-Type\": \"application/json\"\n        },\n\n        payload: body === undefined\n            ? undefined\n            : JSON.stringify(body)\n\n    };\n\n}\n\n\n// ============================================================\n// FUNKCE – ZAHÁJENÍ ZASTAVENÍ SERVA\n// ============================================================\n\n// Zastavení probíhá ve čtyřech krocích:\n// 1. Zrušení časovaného pulzu OPEN.\n// 2. Zrušení časovaného pulzu CLOSE.\n// 3. Vypnutí relé OPEN.\n// 4. Vypnutí relé CLOSE.\n\nfunction startStop(target = null, reason = \"\") {\n\n\n    // Při poruše zablokovat další pohyb.\n\n    if (reason) {\n\n        s.locked = true;\n        s.fault = reason;\n\n        target = null;\n\n    }\n\n\n    // Uložení případného následujícího pohybu.\n\n    s.target = target;\n\n    s.motion = null;\n    s.offSince = null;\n\n    s.phase = \"stopping\";\n    s.stopFailed = false;\n\n\n    // Fronta povelů pro bezpečné zastavení.\n\n    s.queue = [\n\n        // Zrušit časování relé OPEN.\n        {\n            path: \"/json/sequencer/ro_\" + REL.open,\n            body: {\n                cancel: true\n            }\n        },\n\n        // Zrušit časování relé CLOSE.\n        {\n            path: \"/json/sequencer/ro_\" + REL.close,\n            body: {\n                cancel: true\n            }\n        },\n\n        // Vypnout relé OPEN.\n        {\n            path: \"/json/ro/\" + REL.open,\n            body: {\n                value: 0\n            }\n        },\n\n        // Vypnout relé CLOSE.\n        {\n            path: \"/json/ro/\" + REL.close,\n            body: {\n                value: 0\n            }\n        }\n\n    ];\n\n}\n\n\n// ============================================================\n// FUNKCE – HLÁŠENÍ PORUCHY\n// ============================================================\n\nfunction reportFault(reason) {\n\n    s.locked = true;\n    s.fault = reason;\n\n    // Zrušit čekající povely.\n    s.target = null;\n    s.pumpJob = null;\n\n    // Zrušit čas potvrzeného vypnutí.\n    s.offSince = null;\n\n}\n\n\n// ============================================================\n// FUNKCE – ZPRACOVÁNÍ SKUTEČNÉHO STAVU RELÉ\n// ============================================================\n\nfunction parseFeedback(a) {\n\n\n    // EVOK musí vrátit pole zařízení.\n\n    if (!Array.isArray(a)) {\n        return null;\n    }\n\n    const res = {};\n\n\n    // Vyhledání všech tří používaných relé.\n\n    for (const [k, id] of Object.entries(REL)) {\n\n        const v = a.find(\n            x =>\n                x.dev === \"ro\" &&\n                x.circuit === id\n        );\n\n\n        // Kontrola dostupnosti a platnosti stavu relé.\n\n        if (\n            !v ||\n            v.comm !== \"ok\" ||\n            ![0, 1, false, true].includes(v.value)\n        ) {\n\n            return null;\n\n        }\n\n\n        // Převod hodnoty na true nebo false.\n\n        res[k] = Boolean(v.value);\n\n    }\n\n    return res;\n\n}\n\n\n// ============================================================\n// FUNKCE – DOKONČENÍ SEKVENCE STOP\n// ============================================================\n\n// Po odeslání všech vypínacích povelů je nutné\n// ověřit skutečný vypnutý stav obou směrových relé.\n\nfunction finishStop() {\n\n    s.phase = \"waiting_off\";\n\n    s.offSince = null;\n\n    followPoll = true;\n\n}\n\n\n// ============================================================\n// ZPRACOVÁNÍ ODPOVĚDI Z EVOK\n// ============================================================\n\n// Zpracovat pouze odpověď odpovídající aktuálnímu požadavku.\n\nif (\n    msg._drive &&\n    s.pending?.token === msg._drive\n) {\n\n    const op = s.pending;\n\n    s.pending = null;\n\n    const ok = msg.statusCode === 200;\n\n\n    // ========================================================\n    // ODPOVĚĎ NA VYČTENÍ STAVU RELÉ\n    // ========================================================\n\n    if (op.kind === \"poll\") {\n\n        const f = ok\n            ? parseFeedback(msg.payload)\n            : null;\n\n\n        // ----------------------------------------------------\n        // CHYBA KOMUNIKACE\n        // ----------------------------------------------------\n\n        if (!f) {\n\n            s.feedback = null;\n            s.offSince = null;\n\n            if (s.motion || s.target) {\n\n                startStop(\n                    null,\n                    \"Chyba komunikace EVOK\"\n                );\n\n            } else {\n\n                reportFault(\"Chyba čtení relé\");\n\n            }\n\n        } else {\n\n\n            // ------------------------------------------------\n            // ULOŽENÍ PLATNÉHO STAVU RELÉ\n            // ------------------------------------------------\n\n            s.feedback = f;\n            s.at = now;\n\n            polled = true;\n\n\n            // ------------------------------------------------\n            // HAVÁRIE – OBĚ SMĚROVÁ RELÉ SEPNUTÁ\n            // ------------------------------------------------\n\n            if (f.open && f.close) {\n\n                startStop(\n                    null,\n                    \"ZÁVADA: obě směrová relé sepnutá\"\n                );\n\n            }\n\n\n            // ------------------------------------------------\n            // ČEKÁNÍ NA POTVRZENÍ VYPNUTÍ RELÉ\n            // ------------------------------------------------\n\n            else if (s.phase === \"waiting_off\") {\n\n                if (!f.open && !f.close) {\n\n\n                    // Obě směrová relé jsou vypnutá.\n                    // Zahájit měření bezpečnostní prodlevy.\n\n                    if (s.offSince === null) {\n                        s.offSince = now;\n                    }\n\n\n                    // Kontrola výsledku předchozího STOP.\n\n                    if (s.stopFailed) {\n\n                        reportFault(\n                            \"STOP nepotvrzen – zkontrolujte relé a sequencery\"\n                        );\n\n                        s.phase = \"idle\";\n\n                    } else if (!s.target) {\n\n                        // Není požadován další pohyb.\n                        s.phase = \"idle\";\n\n                    }\n\n                } else {\n\n\n                    // Některé relé zůstalo sepnuté.\n                    // Nepovolit další pohyb.\n\n                    s.offSince = null;\n\n                    reportFault(\n                        \"Relé po STOP zůstalo sepnuté\"\n                    );\n\n                    s.phase = \"idle\";\n\n                }\n\n            }\n\n\n            // ------------------------------------------------\n            // KONTROLA PROBÍHAJÍCÍHO POHYBU SERVA\n            // ------------------------------------------------\n\n            else if (\n                s.phase === \"moving\" &&\n                s.motion\n            ) {\n\n\n                // Kontrola opačného směrového relé.\n\n                const opposite =\n                    s.motion.dir === \"open\"\n                        ? \"close\"\n                        : \"open\";\n\n\n                if (f[opposite]) {\n\n                    startStop(\n                        null,\n                        \"ZÁVADA: opačné relé během pohybu\"\n                    );\n\n                }\n\n\n                // --------------------------------------------\n                // POHYB BYL DOKONČEN\n                // --------------------------------------------\n\n                else if (\n                    now >= s.motion.until &&\n                    !f.open &&\n                    !f.close\n                ) {\n\n                    // Zaznamenání dokončeného pohybu.\n\n                    s.done = {\n                        ...s.motion,\n                        at: now\n                    };\n\n                    s.motion = null;\n                    s.phase = \"idle\";\n                    s.offSince = now;\n\n                }\n\n\n                // --------------------------------------------\n                // RELÉ NEVYPNULO PO UKONČENÍ PULZU\n                // --------------------------------------------\n\n                else if (\n                    now > s.motion.until + 4000 &&\n                    (f.open || f.close)\n                ) {\n\n                    startStop(\n                        null,\n                        \"ZÁVADA: relé neukončilo pulz\"\n                    );\n\n                }\n\n            }\n\n\n            // ------------------------------------------------\n            // NEOČEKÁVANĚ SEPNUTÉ RELÉ V KLIDOVÉM STAVU\n            // ------------------------------------------------\n\n            else if (\n                s.phase === \"idle\" &&\n                (f.open || f.close)\n            ) {\n\n                startStop(\n                    null,\n                    \"Neočekávaně sepnuté servo – STOP\"\n                );\n\n            }\n\n        }\n\n    }\n\n\n    // ========================================================\n    // ODPOVĚĎ NA VYPÍNACÍ POVEL\n    // ========================================================\n\n    else if (op.kind === \"stop\") {\n\n        if (\n            !ok ||\n            msg.payload?.success !== true\n        ) {\n\n            s.stopFailed = true;\n\n            reportFault(\n                \"STOP: některý povel nepotvrzen\"\n            );\n\n        }\n\n\n        // Všechny vypínací povely byly zpracovány.\n\n        if (s.queue.length === 0) {\n\n            finishStop();\n\n        }\n\n    }\n\n\n    // ========================================================\n    // ODPOVĚĎ NA SPUŠTĚNÍ PULZU SERVA\n    // ========================================================\n\n    else if (op.kind === \"pulse\") {\n\n        if (\n            !ok ||\n            msg.payload?.success !== true\n        ) {\n\n            startStop(\n                null,\n                \"Pulz serva nepotvrzen – STOP\"\n            );\n\n        } else if (s.phase === \"starting\") {\n\n\n            // Uložení informací o probíhajícím pohybu.\n\n            s.motion = {\n\n                dir: op.dir,\n                duration: op.duration,\n                full: op.full,\n                id: op.id,\n\n                until: now + op.duration * 1000\n\n            };\n\n            s.phase = \"moving\";\n\n        }\n\n    }\n\n\n    // ========================================================\n    // ODPOVĚĎ NA POVEL ČERPADLA\n    // ========================================================\n\n    else if (op.kind === \"pump\") {\n\n        if (\n            !ok ||\n            msg.payload?.success !== true\n        ) {\n\n            reportFault(\n                \"Povel čerpadla nepotvrzen\"\n            );\n\n        }\n\n\n        // Vynutit nové vyčtení skutečného stavu relé.\n\n        s.at = 0;\n        followPoll = true;\n\n    }\n\n}\n\n\n// ============================================================\n// KONTROLA ČASOVÉHO LIMITU HTTP POŽADAVKU\n// ============================================================\n\n// Pokud požadavek není dokončen do 4,5 sekundy,\n// vyhodnotit ho jako chybu komunikace.\n\nif (\n    s.pending &&\n    now - s.pending.at > 4500\n) {\n\n    const k = s.pending.kind;\n\n    s.pending = null;\n\n\n    // Časový limit při zastavování serva.\n\n    if (k === \"stop\") {\n\n        s.stopFailed = true;\n\n        reportFault(\n            \"STOP: časový limit EVOK\"\n        );\n\n        if (s.queue.length === 0) {\n\n            finishStop();\n\n        }\n\n    }\n\n\n    // Časový limit při pohybu nebo čekání na pohyb.\n\n    else if (\n        k === \"pulse\" ||\n        s.motion ||\n        s.target\n    ) {\n\n        startStop(\n            null,\n            \"Časový limit EVOK – STOP\"\n        );\n\n    }\n\n\n    // Ostatní komunikační chyby.\n\n    else {\n\n        reportFault(\n            \"Časový limit EVOK\"\n        );\n\n    }\n\n}\n\n\n// ============================================================\n// ZPRACOVÁNÍ NOVÉHO POVELU SERVA\n// ============================================================\n\nif (\n    msg.topic === \"servo-drive\" &&\n    msg.payload &&\n    typeof msg.payload === \"object\"\n) {\n\n    const p = msg.payload;\n\n\n    // ========================================================\n    // POVEL STOP\n    // ========================================================\n\n    if (p.cmd === \"stop\") {\n\n        if (s.phase === \"stopping\") {\n\n            // Zastavování již probíhá.\n            // Zrušit pouze následující požadovaný pohyb.\n\n            s.target = null;\n\n        } else {\n\n            startStop();\n\n        }\n\n    }\n\n\n    // ========================================================\n    // POTVRZENÍ A ODBLOKOVÁNÍ PORUCHY\n    // ========================================================\n\n    else if (\n        p.cmd === \"ack\" &&\n        fresh() &&\n        !s.feedback.open &&\n        !s.feedback.close &&\n        s.phase === \"idle\" &&\n        !s.queue.length\n    ) {\n\n        s.locked = false;\n        s.fault = \"\";\n        s.stopFailed = false;\n\n    }\n\n\n    // ========================================================\n    // POVEL OPEN NEBO CLOSE\n    // ========================================================\n\n    else if (\n        [\"open\", \"close\"].includes(p.cmd) &&\n        typeof p.duration === \"number\" &&\n        Number.isFinite(p.duration) &&\n        p.duration >= 0.5 &&\n        p.duration <= 120 &&\n        !s.locked &&\n        fresh()\n    ) {\n\n\n        // Sestavení požadovaného pohybu.\n\n        const target = {\n\n            dir: p.cmd,\n            duration: p.duration,\n            full: p.full === true,\n            id: p.id\n\n        };\n\n\n        // Pokud již probíhá zastavení,\n        // pouze změnit následující požadovaný pohyb.\n\n        if (s.phase === \"stopping\") {\n\n            s.target = target;\n\n        } else if (s.phase === \"waiting_off\") {\n\n            s.target = target;\n\n        } else {\n\n\n            // Před každým novým pohybem nejprve\n            // provést bezpečnou sekvenci STOP.\n\n            startStop(target);\n\n        }\n\n    }\n\n}\n\n\n// ============================================================\n// ZPRACOVÁNÍ POVELU ČERPADLA\n// ============================================================\n\nif (\n    msg.topic === \"pump-drive\" &&\n    typeof msg.payload?.on === \"boolean\" &&\n    fresh() &&\n    !s.locked\n) {\n\n    s.pumpJob = msg.payload.on;\n\n}\n\n\n// ============================================================\n// VYKONÁVÁNÍ POVELŮ\n// ============================================================\n\n// Současně může být rozpracován pouze jeden HTTP požadavek.\n\nif (!s.pending) {\n\n\n    // ========================================================\n    // PRIORITA 1 – VYPÍNACÍ POVELY\n    // ========================================================\n\n    if (s.queue.length) {\n\n        // Odebrání prvního povelu z fronty.\n\n        const q = s.queue.shift();\n\n        tx(\n            \"stop\",\n            q.path,\n            q.body\n        );\n\n    }\n\n\n    // ========================================================\n    // PRIORITA 2 – BEZPEČNÉ SPUŠTĚNÍ SERVA\n    // ========================================================\n\n    // Podmínky spuštění:\n    // - existuje požadovaný pohyb,\n    // - ovladač není zablokován,\n    // - STOP byl úspěšný,\n    // - aktuální stav obou relé je potvrzen jako vypnutý,\n    // - uplynula bezpečnostní prodleva DEAD.\n\n    else if (\n        s.phase === \"waiting_off\" &&\n        s.target &&\n        !s.locked &&\n        !s.stopFailed &&\n        polled &&\n        fresh() &&\n        !s.feedback.open &&\n        !s.feedback.close &&\n        s.offSince !== null &&\n        now - s.offSince >= DEAD\n    ) {\n\n        const t = s.target;\n\n        s.target = null;\n        s.phase = \"starting\";\n        s.offSince = null;\n\n\n        // Spuštění časovaného pulzu přímo v EVOK.\n        // EVOK časuje délku sepnutí požadovaného relé.\n\n        tx(\n\n            \"pulse\",\n\n            \"/json/sequencer/ro_\" + REL[t.dir],\n\n            {\n                value: true,\n                pulse_duration: t.duration\n            },\n\n            t\n\n        );\n\n    }\n\n\n    // ========================================================\n    // PRIORITA 3 – OVLÁDÁNÍ ČERPADLA\n    // ========================================================\n\n    else if (\n        s.pumpJob !== null &&\n        polled &&\n        fresh() &&\n        !s.locked &&\n        s.phase === \"idle\"\n    ) {\n\n        const on = s.pumpJob;\n\n        s.pumpJob = null;\n\n\n        tx(\n\n            \"pump\",\n\n            \"/json/ro/\" + REL.pump,\n\n            {\n                value: on ? 1 : 0\n            }\n\n        );\n\n    }\n\n\n    // ========================================================\n    // PRIORITA 4 – PRAVIDELNÉ VYČÍTÁNÍ STAVU RELÉ\n    // ========================================================\n\n    else if (\n        !msg._drive ||\n        followPoll\n    ) {\n\n        tx(\n            \"poll\",\n            \"/rest/ro/all\"\n        );\n\n    }\n\n}\n\n\n// ============================================================\n// SESTAVENÍ STAVOVÉ ZPRÁVY\n// ============================================================\n\nconst status = {\n\n    // Čas vytvoření zprávy.\n    at: now,\n\n    // Aktuální potvrzený stav relé.\n    feedback: fresh()\n        ? s.feedback\n        : null,\n\n    // Provozní stav ovladače.\n    phase: s.phase,\n\n    // Informace o blokování a poruše.\n    locked: s.locked,\n    fault: s.fault,\n\n    // Informace o pohybu serva.\n    motion: s.motion,\n    done: s.done,\n\n\n    // Informace, zda ovladač vykonává nějakou operaci.\n\n    busy:\n        s.phase !== \"idle\" ||\n        s.pumpJob !== null ||\n        !!(\n            s.pending &&\n            s.pending.kind !== \"poll\"\n        ),\n\n\n    // Nastavená bezpečnostní prodleva.\n    deadtime: DEAD\n\n};\n\n\n// ============================================================\n// ZOBRAZENÍ STAVU UZLU V NODE-RED\n// ============================================================\n\nnode.status({\n\n    fill: s.fault\n        ? \"red\"\n        : s.phase === \"idle\"\n            ? \"green\"\n            : \"yellow\",\n\n    shape: \"dot\",\n\n    text: s.fault || s.phase\n\n});\n\n\n// ============================================================\n// ULOŽENÍ VNITŘNÍHO STAVU OVLADAČE\n// ============================================================\n\ncontext.set(\"driver\", s);\n\n\n// ============================================================\n// VÝSTUPY FUNKČNÍHO UZLU\n// ============================================================\n\n// Výstup 1 – HTTP požadavek pro EVOK.\n// Výstup 2 – stavová zpráva pro regulaci serva.\n\nreturn [\n\n    req,\n\n    {\n        topic: \"drive-status\",\n        payload: status\n    }\n\n];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "context.set('driver',null);",
+        "finalize": "",
+        "libs": [],
+        "x": 330,
+        "y": 160,
+        "wires": [
+            [
+                "12f1da302ed54717"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "12f1da302ed54717",
+        "type": "http request",
+        "z": "d0ffd62eb722457e",
+        "name": "EVOK – RO / sequencer",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 330,
+        "y": 40,
+        "wires": [
+            [
+                "f48213c12654443d"
+            ]
+        ]
+    },
+    {
+        "id": "c7ea36d4bb534ecd",
+        "type": "function",
+        "z": "c32a2b45cce840db",
+        "name": "Regulace serva",
+        "func": "// ============================================================\n// REGULACE SERVA KOTLOVÉHO OKRUHU\n// ============================================================\n\nconst now = Date.now();\nconst t = msg.temperatures || {};\n\n\n// ============================================================\n// NAČTENÍ STAVU A VÝCHOZÍ NASTAVENÍ\n// ============================================================\n\nlet s = context.get(\"reg\") || {\n\n    // Parametry regulace.\n    setpoint: 74,\n    delta: 1,\n    cycle: 20,\n    pulse: 2,\n    fullTime: 120,\n\n    // Provozní režim.\n    auto: false,\n\n    // Historie měření a trend teploty.\n    lastCycle: null,\n    lastTemp: null,\n    trendText: \"init\",\n    temperatureChange: null,\n\n    // Odhad polohy serva.\n    // 0 = úplně zavřeno, 30 = úplně otevřeno.\n    position: null,\n\n    // Stav ovladače serva.\n    drive: null,\n    lastDone: null,\n    requestId: 0,\n\n    // Evidence pohybu serva.\n    travelDir: null,\n    travel: 0,\n\n    // Varovné hlášení.\n    warning: \"\"\n};\n\n\n// Výstupní povel pro ovladač serva nebo čerpadla.\nlet command = null;\n\n\n// ============================================================\n// NAČTENÍ STAVU OVLADAČE\n// ============================================================\n\nif (msg.topic === \"drive-status\") {\n    s.drive = msg.payload;\n}\n\nconst d = s.drive || {};\n\n\n// Kontrola aktuálnosti komunikace.\n// Stav nesmí být starší než 4 sekundy.\n\nconst fresh =\n    Number.isFinite(d.at) &&\n    now - d.at <= 4000 &&\n    d.feedback !== null;\n\n\n// Kontrola dostupnosti vstupní a výstupní teploty kotle.\n\nconst valid =\n    t.inlet !== null &&\n    t.inlet !== undefined &&\n    t.outlet !== null &&\n    t.outlet !== undefined;\n\n\n// Ovladač je připraven přijmout nový povel.\n\nconst ready =\n    fresh &&\n    !d.locked &&\n    !d.busy;\n\n\n// ============================================================\n// FUNKCE – ODESLÁNÍ POVELU SERVU\n// ============================================================\n\nfunction drive(cmd, duration, full = false) {\n\n    command = {\n        topic: \"servo-drive\",\n\n        payload: {\n            cmd: cmd,\n            duration: duration,\n            full: full,\n            id: ++s.requestId\n        }\n    };\n\n}\n\n\n// ============================================================\n// FUNKCE – ZASTAVENÍ REGULACE\n// ============================================================\n\nfunction stop(reason = \"\") {\n\n    // Vypnutí automatické regulace.\n    s.auto = false;\n\n    // Reset regulačního cyklu.\n    s.lastCycle = null;\n    s.lastTemp = null;\n\n    // Po zastavení nemusí být známá přesná poloha ventilu.\n    s.position = null;\n\n    // Reset evidence pohybu.\n    s.travel = 0;\n    s.travelDir = null;\n\n    // Zastavení serva.\n    drive(\"stop\");\n\n    // Uložení důvodu zastavení.\n    if (reason) {\n        s.warning = reason;\n    }\n\n}\n\n\n// ============================================================\n// AKTUALIZACE ODHADOVANÉ POLOHY SERVA\n// ============================================================\n\n// Zpracování potvrzeného dokončení pohybu.\n// Každý dokončený pohyb zpracovat pouze jednou.\n\nif (d.done && d.done.id !== s.lastDone) {\n\n    s.lastDone = d.done.id;\n\n    const m = d.done;\n\n\n    // Úplné otevření nebo zavření ventilu.\n\n    if (m.full) {\n\n        s.position = m.dir === \"open\" ? 30 : 0;\n\n    } else if (s.position !== null) {\n\n        // Výpočet změny odhadované polohy podle délky pulzu.\n\n        const direction = m.dir === \"open\" ? 1 : -1;\n\n        const movement =\n            direction * 30 * m.duration / s.fullTime;\n\n\n        // Omezení polohy do rozsahu 0 až 30.\n\n        s.position = Math.max(\n            0,\n            Math.min(\n                30,\n                s.position + movement\n            )\n        );\n\n    }\n\n\n    // Evidence celkové doby pohybu v jednom směru.\n\n    s.travel = m.dir === s.travelDir\n        ? s.travel + m.duration\n        : m.duration;\n\n    s.travelDir = m.dir;\n\n}\n\n\n// ============================================================\n// HAVARIJNÍ KONTROLA\n// ============================================================\n\n// Automatiku zastavit při:\n// - neplatném měření teploty,\n// - výpadku komunikace,\n// - vypnutém čerpadle,\n// - zablokovaném ovladači serva.\n\nif (\n    s.auto &&\n    (\n        !valid ||\n        !fresh ||\n        !d.feedback?.pump ||\n        d.locked\n    )\n) {\n\n    stop(\n        \"HAVÁRIE čidla / komunikace / čerpadla: AUTO vypnuto\"\n    );\n\n}\n\n\n// ============================================================\n// ZPRACOVÁNÍ POVELŮ Z DASHBOARDU\n// ============================================================\n\nif (\n    (\n        msg.topic === \"servo-command\" ||\n        msg.topic === \"pump-command\"\n    ) &&\n    msg.payload &&\n    typeof msg.payload === \"object\" &&\n    msg.retain !== true\n) {\n\n    const p = msg.payload;\n\n\n    // ========================================================\n    // STOP NEBO VYPNUTÍ AUTOMATIKY\n    // ========================================================\n\n    if (\n        p.cmd === \"stop\" ||\n        p.auto === false\n    ) {\n\n        stop();\n\n    }\n\n\n    // ========================================================\n    // POTVRZENÍ PORUCHY\n    // ========================================================\n\n    else if (\n        p.cmd === \"ack\" &&\n        fresh\n    ) {\n\n        s.warning = \"\";\n\n        drive(\"ack\");\n\n    }\n\n\n    // ========================================================\n    // RUČNÍ OVLÁDÁNÍ ČERPADLA\n    // ========================================================\n\n    else if (\n        msg.topic === \"pump-command\" &&\n        typeof p.on === \"boolean\" &&\n        ready &&\n        !s.auto &&\n        (\n            p.on ||\n            p.confirmed === true\n        )\n    ) {\n\n        command = {\n            topic: \"pump-drive\",\n\n            payload: {\n                on: p.on\n            }\n        };\n\n    }\n\n\n    // ========================================================\n    // ZAPNUTÍ AUTOMATICKÉ REGULACE\n    // ========================================================\n\n    else if (\n        p.auto === true &&\n        p.confirmed === true &&\n        ready &&\n        valid &&\n        d.feedback?.pump\n    ) {\n\n        s.auto = true;\n        s.warning = \"\";\n\n        // Inicializace regulačního cyklu.\n        s.lastCycle = now;\n        s.lastTemp = t.inlet;\n\n    }\n\n\n    // ========================================================\n    // NASTAVENÍ PARAMETRŮ A RUČNÍ OVLÁDÁNÍ SERVA\n    // ========================================================\n\n    else if (\n        !s.auto &&\n        fresh &&\n        !d.locked\n    ) {\n\n        // Povolené rozsahy jednotlivých parametrů.\n\n        const limits = {\n            setpoint: [30, 90],\n            delta: [0.5, 10],\n            cycle: [5, 180],\n            pulse: [0.5, 15]\n        };\n\n\n        // Kontrola a uložení změněných parametrů.\n\n        for (\n            const [k, [min, max]]\n            of Object.entries(limits)\n        ) {\n\n            if (\n                typeof p[k] === \"number\" &&\n                Number.isFinite(p[k]) &&\n                p[k] >= min &&\n                p[k] <= max\n            ) {\n\n                s[k] = p[k];\n\n            }\n\n        }\n\n\n        // ====================================================\n        // RUČNÍ POHYB SERVA\n        // ====================================================\n\n        if (\n            [\n                \"open\",\n                \"close\",\n                \"full_open\",\n                \"full_close\"\n            ].includes(p.cmd)\n        ) {\n\n            // Rozlišení krátkého pulzu a celého chodu.\n\n            const full = p.cmd.startsWith(\"full_\");\n\n            // Určení směru pohybu.\n\n            const dir = p.cmd.endsWith(\"open\")\n                ? \"open\"\n                : \"close\";\n\n\n            // Při přerušení probíhajícího pohybu\n            // již nemusí být známá přesná poloha.\n\n            if (d.busy) {\n                s.position = null;\n            }\n\n\n            // Odeslání povelu pro pohyb serva.\n\n            drive(\n                dir,\n                full ? s.fullTime : s.pulse,\n                full\n            );\n\n        }\n\n    }\n\n}\n\n\n// ============================================================\n// AUTOMATICKÁ REGULACE TEPLOTY VSTUPU DO KOTLE\n// ============================================================\n\n// Vyhodnocení pouze po uplynutí nastaveného regulačního cyklu.\n\nif (\n    s.auto &&\n    valid &&\n    ready &&\n    command === null &&\n    now - s.lastCycle >= s.cycle * 1000\n) {\n\n\n    // ========================================================\n    // VÝPOČET ZMĚNY A TRENDU TEPLOTY\n    // ========================================================\n\n    const change = t.inlet - s.lastTemp;\n\n    s.temperatureChange = change;\n\n    s.trendText = change > 0\n        ? \"up\"\n        : change < 0\n            ? \"down\"\n            : \"same\";\n\n\n    // Zahájení nového regulačního cyklu.\n\n    s.lastCycle = now;\n    s.lastTemp = t.inlet;\n\n\n    // Výchozí stav – žádný pohyb serva.\n\n    let dir = null;\n\n\n    // ========================================================\n    // OPEN – OCHLAZOVÁNÍ VSTUPNÍ VODY\n    // ========================================================\n\n    // Teplota je nad požadovanou hodnotou včetně tolerance\n    // a současně neklesá.\n\n    if (\n        t.inlet > s.setpoint + s.delta &&\n        change >= 0\n    ) {\n\n        dir = \"open\";\n\n    }\n\n\n    // ========================================================\n    // CLOSE – OHŘÍVÁNÍ VSTUPNÍ VODY\n    // ========================================================\n\n    // Teplota je pod požadovanou hodnotou včetně tolerance\n    // a současně neroste.\n\n    if (\n        t.inlet < s.setpoint - s.delta &&\n        change <= 0\n    ) {\n\n        dir = \"close\";\n\n    }\n\n\n    // ========================================================\n    // KONTROLA KRAJNÍ POLOHY A POHYB SERVA\n    // ========================================================\n\n    if (dir) {\n\n        // Kontrola dosažení odhadované krajní polohy.\n\n        const atEnd =\n            s.position !== null &&\n            (\n                dir === \"open\"\n                    ? s.position >= 30\n                    : s.position <= 0\n            );\n\n\n        // Zbývající povolená doba pohybu v daném směru.\n\n        const left = dir === s.travelDir\n            ? s.fullTime - s.travel\n            : s.fullTime;\n\n\n        // Spuštění pulzu pouze tehdy, pokud nebyla\n        // dosažena krajní poloha nebo maximální doba pohybu.\n\n        if (\n            !atEnd &&\n            left >= 0.5\n        ) {\n\n            drive(\n                dir,\n                Math.min(s.pulse, left)\n            );\n\n        }\n\n    }\n\n}\n\n\n// ============================================================\n// SESTAVENÍ STAVOVÉ ZPRÁVY PRO DASHBOARD\n// ============================================================\n\nconst status = {\n\n    // Čas a provozní režim.\n    at: now,\n    auto: s.auto,\n\n    // Nastavené parametry regulace.\n    setpoint: s.setpoint,\n    delta: s.delta,\n    cycle: s.cycle,\n    pulse: s.pulse,\n    fullTime: s.fullTime,\n\n    // Aktuální teploty.\n    mixedTemperature: t.inlet ?? null,\n    teplotaVystup: t.outlet ?? null,\n\n    // Změna a trend teploty.\n    temperatureChange: s.temperatureChange,\n    trendText: s.trendText,\n\n\n    // Zbývající čas do dalšího regulačního cyklu.\n\n    secondsToNextCycle: s.auto\n        ? Math.max(\n            0,\n            Math.ceil(\n                s.cycle - (now - s.lastCycle) / 1000\n            )\n        )\n        : null,\n\n\n    // Odhadovaná poloha serva.\n\n    position: s.position === null\n        ? null\n        : Math.round(s.position),\n\n\n    // Aktuální stav pohybu serva.\n\n    servoState:\n        d.motion?.dir ||\n        (\n            d.phase === \"stopping\" ||\n            d.phase === \"waiting_off\"\n                ? \"stop\"\n                : \"idle\"\n        ),\n\n\n    // Stav ovladače a relé.\n\n    phase: d.phase,\n    feedback: fresh ? d.feedback : null,\n    busy: !!d.busy,\n    locked: !!d.locked,\n\n\n    // Informace o případné poruše.\n\n    fault:\n        d.fault ||\n        s.warning ||\n        (\n            !valid\n                ? \"Neplatná nebo stará teplota kotle.\"\n                : \"\"\n        ),\n\n    sensorFault: !valid\n\n};\n\n\n// ============================================================\n// ZOBRAZENÍ STAVU UZLU V NODE-RED\n// ============================================================\n\nnode.status({\n\n    fill: status.fault\n        ? \"red\"\n        : s.auto\n            ? \"green\"\n            : \"grey\",\n\n    shape: \"dot\",\n\n    text:\n        `${s.auto ? \"AUTO\" : \"RUČNĚ\"} | ` +\n        `${t.inlet ?? \"—\"} °C`\n\n});\n\n\n// ============================================================\n// ULOŽENÍ STAVU REGULACE\n// ============================================================\n\ncontext.set(\"reg\", s);\n\n\n// ============================================================\n// VÝSTUPY FUNKČNÍHO UZLU\n// ============================================================\n\n// Výstup 1 – povely pro servo nebo čerpadlo.\n// Výstup 2 – stavová zpráva pro Dashboard.\n\nreturn [\n\n    command,\n\n    {\n        topic: \"servo-status\",\n        payload: status\n    }\n\n];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "context.set('reg',null);",
+        "finalize": "",
+        "libs": [],
+        "x": 350,
+        "y": 160,
+        "wires": [
+            [],
+            []
+        ]
+    },
+    {
+        "id": "2f31c7a239804581",
+        "type": "inject",
+        "z": "dd73eb783de5436b",
+        "name": "Každých 5 s",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 120,
+        "y": 260,
+        "wires": [
+            [
+                "edbe8ea557654bb0"
+            ]
+        ]
+    },
+    {
+        "id": "edbe8ea557654bb0",
+        "type": "http request",
+        "z": "dd73eb783de5436b",
+        "name": "EVOK – 1-Wire",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8080/rest/temp/all",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 330,
+        "y": 260,
+        "wires": [
+            [
+                "2076f892f381436b"
+            ]
+        ]
+    },
+    {
+        "id": "2076f892f381436b",
+        "type": "split",
+        "z": "dd73eb783de5436b",
+        "name": "Rozdělit pole",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 550,
+        "y": 260,
+        "wires": [
+            [
+                "261f6fd29f2d4abd"
+            ]
+        ]
+    },
+    {
+        "id": "261f6fd29f2d4abd",
+        "type": "function",
+        "z": "dd73eb783de5436b",
+        "name": "Jen platné DS18B20",
+        "func": "// ============================================================\n// KONTROLA TYPU ZAŘÍZENÍ\n// ============================================================\n\nconst p = msg.payload;\n\n// Zpracovávat pouze teplotní čidla DS18B20.\nif (\n    !p ||\n    p.dev !== \"temp\" ||\n    (p.type ?? p.typ) !== \"DS18B20\"\n) {\n    return null;\n}\n\n\n// ============================================================\n// KONTROLA PLATNOSTI MĚŘENÍ\n// ============================================================\n\n// Při neplatném měření ponechat poslední platnou hodnotu.\nif (\n    p.lost !== false ||\n    p.comm !== \"ok\" ||\n    typeof p.value !== \"number\" ||\n    !Number.isFinite(p.value)\n) {\n    node.status({\n        fill: \"yellow\",\n        shape: \"ring\",\n        text: String(p.circuit) + \" – neplatný vzorek\"\n    });\n\n    return null;\n}\n\n\n// ============================================================\n// ČAS POSLEDNÍHO PLATNÉHO MĚŘENÍ\n// ============================================================\n\n// Stáří měření v sekundách podle EVOK.\nconst age = p.last_comm;\n\n// Aktuální čas v milisekundách.\nconst now = Date.now();\n\n// Kontrola platnosti časového údaje.\nconst validAge =\n    typeof age === \"number\" &&\n    Number.isFinite(age) &&\n    age >= 0;\n\n\n// ============================================================\n// INFORMACE O MĚŘENÍ\n// ============================================================\n\nmsg.measurement = {\n    at: validAge\n        ? Math.round(now - age * 1000)\n        : now,\n\n    valid: true\n};\n\n\n// ============================================================\n// ZOBRAZENÍ STAVU UZLU\n// ============================================================\n\nnode.status({\n    fill: \"green\",\n    shape: \"dot\",\n    text: \"Platný vzorek: \" + p.circuit\n});\n\n\n// ============================================================\n// PŘEDÁNÍ PLATNÉ ZPRÁVY\n// ============================================================\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 260,
+        "wires": [
+            [
+                "95c8cd96fb62405f"
+            ]
+        ]
+    },
+    {
+        "id": "95c8cd96fb62405f",
+        "type": "switch",
+        "z": "dd73eb783de5436b",
+        "name": "1-Wire adresy",
+        "property": "payload.circuit",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "2837D44B00000043",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "289ADD6B000000D6",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "28F2E26B0000005F",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "2827EC6B000000D2",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "28A5F16B000000C6",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "2873FC6B0000005C",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "28EB046C00000052",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 7,
+        "x": 1040,
+        "y": 260,
+        "wires": [
+            [
+                "c40a93d523024c95"
+            ],
+            [
+                "680f123ceb8e440b"
+            ],
+            [
+                "245f95f1fcbc4aab"
+            ],
+            [
+                "a7761627637c43ad"
+            ],
+            [
+                "6fc46f86451648fb"
+            ],
+            [
+                "214d5478a3e643b0"
+            ],
+            [
+                "188319817ed64b95"
+            ]
+        ]
+    },
+    {
+        "id": "c40a93d523024c95",
+        "type": "change",
+        "z": "dd73eb783de5436b",
+        "name": "teplota_venkovni",
+        "rules": [
+            {
+                "t": "set",
+                "p": "teplota_venkovni",
+                "pt": "global",
+                "to": "payload.value",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "measurement_teplota_venkovni",
+                "pt": "global",
+                "to": "measurement",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload.name",
+                "pt": "msg",
+                "to": "teplota_venkovni",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1300,
+        "y": 80,
+        "wires": [
+            [
+                "64be9e043970498b"
+            ]
+        ]
+    },
+    {
+        "id": "680f123ceb8e440b",
+        "type": "change",
+        "z": "dd73eb783de5436b",
+        "name": "teplota_kotel_vstup",
+        "rules": [
+            {
+                "t": "set",
+                "p": "teplota_kotel_vstup",
+                "pt": "global",
+                "to": "payload.value",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "measurement_teplota_kotel_vstup",
+                "pt": "global",
+                "to": "measurement",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload.name",
+                "pt": "msg",
+                "to": "teplota_kotel_vstup",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1300,
+        "y": 140,
+        "wires": [
+            [
+                "64be9e043970498b"
+            ]
+        ]
+    },
+    {
+        "id": "245f95f1fcbc4aab",
+        "type": "change",
+        "z": "dd73eb783de5436b",
+        "name": "teplota_nadrz",
+        "rules": [
+            {
+                "t": "set",
+                "p": "teplota_nadrz",
+                "pt": "global",
+                "to": "payload.value",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "measurement_teplota_nadrz",
+                "pt": "global",
+                "to": "measurement",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload.name",
+                "pt": "msg",
+                "to": "teplota_nadrz",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1290,
+        "y": 200,
+        "wires": [
+            [
+                "64be9e043970498b",
+                "6060189414161a3b"
+            ]
+        ]
+    },
+    {
+        "id": "a7761627637c43ad",
+        "type": "change",
+        "z": "dd73eb783de5436b",
+        "name": "teplota_TUV",
+        "rules": [
+            {
+                "t": "set",
+                "p": "teplota_TUV",
+                "pt": "global",
+                "to": "payload.value",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "measurement_teplota_TUV",
+                "pt": "global",
+                "to": "measurement",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload.name",
+                "pt": "msg",
+                "to": "teplota_TUV",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1280,
+        "y": 260,
+        "wires": [
+            [
+                "64be9e043970498b"
+            ]
+        ]
+    },
+    {
+        "id": "6fc46f86451648fb",
+        "type": "change",
+        "z": "dd73eb783de5436b",
+        "name": "teplota_kotel_vystup",
+        "rules": [
+            {
+                "t": "set",
+                "p": "teplota_kotel_vystup",
+                "pt": "global",
+                "to": "payload.value",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "measurement_teplota_kotel_vystup",
+                "pt": "global",
+                "to": "measurement",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload.name",
+                "pt": "msg",
+                "to": "teplota_kotel_vystup",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1310,
+        "y": 320,
+        "wires": [
+            [
+                "64be9e043970498b"
+            ]
+        ]
+    },
+    {
+        "id": "214d5478a3e643b0",
+        "type": "change",
+        "z": "dd73eb783de5436b",
+        "name": "teplota_kancelare",
+        "rules": [
+            {
+                "t": "set",
+                "p": "teplota_kancelare",
+                "pt": "global",
+                "to": "payload.value",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "measurement_teplota_kancelare",
+                "pt": "global",
+                "to": "measurement",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload.name",
+                "pt": "msg",
+                "to": "teplota_kancelare",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1300,
+        "y": 380,
+        "wires": [
+            [
+                "64be9e043970498b"
+            ]
+        ]
+    },
+    {
+        "id": "188319817ed64b95",
+        "type": "change",
+        "z": "dd73eb783de5436b",
+        "name": "teplota_byt",
+        "rules": [
+            {
+                "t": "set",
+                "p": "teplota_byt",
+                "pt": "global",
+                "to": "payload.value",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "measurement_teplota_byt",
+                "pt": "global",
+                "to": "measurement",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload.name",
+                "pt": "msg",
+                "to": "teplota_byt",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 1280,
+        "y": 440,
+        "wires": [
+            [
+                "64be9e043970498b"
+            ]
+        ]
+    },
+    {
+        "id": "64be9e043970498b",
+        "type": "debug",
+        "z": "dd73eb783de5436b",
+        "name": "DS18B20 – hodnoty a adresy",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1740,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "6060189414161a3b",
+        "type": "debug",
+        "z": "dd73eb783de5436b",
+        "name": "debug 1",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1720,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "0545a028fbe4413f",
+        "type": "inject",
+        "z": "38deb868bd3540d6",
+        "name": "1s. interval",
+        "props": [
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 1,
+        "topic": "tick",
+        "x": 140,
+        "y": 100,
+        "wires": [
+            [
+                "de946151902c4fa5"
+            ]
+        ]
+    },
+    {
+        "id": "de946151902c4fa5",
+        "type": "subflow:d0ffd62eb722457e",
+        "z": "38deb868bd3540d6",
+        "name": "Servo 3-point · EVOK",
+        "x": 460,
+        "y": 60,
+        "wires": [
+            [
+                "e54428722c114680"
+            ]
+        ]
+    },
+    {
+        "id": "e54428722c114680",
+        "type": "function",
+        "z": "38deb868bd3540d6",
+        "name": "Set °C",
+        "func": "// ============================================================\n// AKTUÁLNÍ ČAS\n// ============================================================\n\nconst now = Date.now();\n\n\n// ============================================================\n// NAČTENÍ A KONTROLA TEPLOTY\n// ============================================================\n\n// Načte teplotu z globální proměnné a ověří platnost měření.\n// Pokud je měření neplatné nebo starší než 30 sekund,\n// vrátí hodnotu null.\n\nfunction t(k) {\n\n    // Naměřená teplota.\n    const v = global.get(k);\n\n    // Informace o platnosti a stáří měření.\n    const m = global.get(\"measurement_\" + k);\n\n\n    // Kontrola platnosti měření.\n    const valid =\n        typeof v === \"number\" &&\n        Number.isFinite(v) &&\n        m?.valid === true &&\n        Number.isFinite(m.at) &&\n        now >= m.at &&\n        now - m.at <= 30000;\n\n\n    // Vrátit pouze platnou a aktuální teplotu.\n    return valid ? v : null;\n}\n\n\n// ============================================================\n// TEPLOTY KOTLOVÉHO OKRUHU\n// ============================================================\n\nmsg.temperatures = {\n\n    // Teplota vody vstupující do kotle (vratka).\n    inlet: t(\"teplota_kotel_vstup\"),\n\n    // Teplota vody vystupující z kotle.\n    outlet: t(\"teplota_kotel_vystup\")\n\n};\n\n\n// ============================================================\n// PŘEDÁNÍ ZPRÁVY\n// ============================================================\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 330,
+        "y": 340,
+        "wires": [
+            [
+                "6ac50e2c5173424e"
+            ]
+        ]
+    },
+    {
+        "id": "6ac50e2c5173424e",
+        "type": "subflow:c32a2b45cce840db",
+        "z": "38deb868bd3540d6",
+        "name": "Servo control",
+        "x": 590,
+        "y": 340,
+        "wires": [
+            [
+                "de946151902c4fa5"
+            ],
+            [
+                "17cdf6ed9a5b4ec6",
+                "d98d0c7a21d94046"
+            ]
+        ]
+    },
+    {
+        "id": "17cdf6ed9a5b4ec6",
+        "type": "ui-template",
+        "z": "38deb868bd3540d6",
+        "group": "ff34d834d1d04d4f",
+        "page": "",
+        "ui": "",
+        "name": "Panel serva",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<template>\n<div class=\"kotel-panel\">\n    <h3>Kotel – regulace vstupu</h3>\n    <div v-if=\"!fresh||s.fault\" class=\"servo-alert\">{{ !fresh?'Čekám na stav':s.fault }}</div>\n    <div class=\"row\" v-for=\"f in fields\" :key=\"f.key\"><span>{{ f.label }}:</span><div><input type=\"number\" :step=\"f.step\" :min=\"f.min\" :max=\"f.max\" :value=\"s[f.key]\" :disabled=\"!fresh||s.auto\" @change=\"command({[f.key]:Number($event.target.value)})\"><span>{{ f.unit }}</span></div></div>\n    <div class=\"row\"><span>Doba celého chodu:</span><strong>120 s</strong></div>\n    <hr>\n    <div class=\"row\"><span>Teplota vstupu:</span><strong>{{ temperature(s.mixedTemperature) }}</strong></div>\n    <div class=\"row\"><span>Delta za cyklus:</span><strong>{{ temperature(s.temperatureChange) }}</strong></div>\n    <div class=\"row\"><span>Trend:</span><strong>{{ s.trendText==='up'?'↑ ROSTE':s.trendText==='down'?'↓ KLESÁ':s.trendText==='same'?'→ STEJNÁ':'INIT' }}</strong></div>\n    <div class=\"row\"><span>Další vyhodnocení:</span><strong>{{ s.secondsToNextCycle==null?'—':s.secondsToNextCycle+' s' }}</strong></div>\n    <div class=\"row\"><span>Poloha serva (odhad):</span><strong>{{ s.position==null?'NEZNÁMÁ':s.position+' / 30' }}</strong></div>\n    <div class=\"row\"><span>Servo právě:</span><strong :class=\"'servo-'+s.servoState\">{{ s.servoState==='open'?'▲ OTEVÍRÁ':s.servoState==='close'?'▼ ZAVÍRÁ':s.servoState==='stop'?'■ STOP / PRODLEVA':'● KLID' }}</strong></div>\n    <div class=\"row\"><span>Automatika:</span><strong :class=\"s.auto?'auto-on':'auto-off'\">{{ s.auto?'ZAP':'VYP' }}</strong></div>\n    <div class=\"buttons\">\n        <button class=\"auto-button\" :disabled=\"!fresh||(!s.auto&&(s.locked||s.busy||s.sensorFault||!s.feedback?.pump))\" @click=\"toggleAuto\">{{ s.auto?'VYPNOUT AUTO':'ZAPNOUT AUTO' }}</button>\n        <button class=\"stop-button\" @click=\"command({cmd:'stop'})\">STOP</button>\n        <button :disabled=\"!manual\" @click=\"command({cmd:'full_close'})\">FULL CLOSE</button>\n        <button :disabled=\"!manual\" @click=\"command({cmd:'close'})\">CLOSE</button>\n        <button :disabled=\"!manual\" @click=\"command({cmd:'open'})\">OPEN</button>\n        <button :disabled=\"!manual\" @click=\"command({cmd:'full_open'})\">FULL OPEN</button>\n        <button v-if=\"s.locked||s.fault\" :disabled=\"!fresh||s.busy||s.feedback?.open||s.feedback?.close\" @click=\"command({cmd:'ack'})\">POTVRDIT STAV</button>\n    </div>\n</div>\n</template>\n<script>\nexport default{data(){return {s:{},clock:Date.now(),receivedAt:0,timer:null,fields:[{key:'setpoint',label:'Požadovaná teplota',step:0.5,min:30,max:90,unit:'°C'},{key:'delta',label:'Delta',step:0.5,min:0.5,max:10,unit:'°C'},{key:'cycle',label:'Délka cyklu',step:1,min:5,max:180,unit:'s'},{key:'pulse',label:'Délka pulzu serva',step:0.5,min:0.5,max:15,unit:'s'}]};},computed:{fresh(){return this.receivedAt>0&&this.clock-this.receivedAt<5000},manual(){return this.fresh&&!this.s.auto&&!this.s.locked&&!!this.s.feedback}},watch:{msg:{handler(m){if(m?.topic==='servo-status'&&m.payload){this.s=m.payload;this.receivedAt=Date.now();this.clock=this.receivedAt;}},deep:true}},mounted(){this.timer=setInterval(()=>{this.clock=Date.now()},1000)},unmounted(){clearInterval(this.timer)},methods:{temperature(x){return typeof x==='number'&&Number.isFinite(x)?x.toFixed(1)+' °C':'—'},command(payload){this.send({topic:'servo-command',payload})},toggleAuto(){if(this.s.auto)this.command({auto:false});else if(window.confirm('Ověřený směr serva, požadovaná teplota a nezávislé zabezpečení kotle?'))this.command({auto:true,confirmed:true})}}}\n</script>\n<style>\n    .kotel-panel {\n        background: #b9c7dc;\n        padding: 18px;\n        border-radius: 8px;\n        max-width: 470px;\n    }\n\n\n    .kotel-panel h3 {\n        margin-top: 0;\n        margin-bottom: 16px;\n    }\n\n\n    .kotel-panel hr {\n        border: 0;\n        border-top: 1px solid #8a98aa;\n        margin: 14px 0;\n    }\n\n\n    .row {\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n\n        margin: 9px 0;\n        gap: 20px;\n    }\n\n\n    .row strong {\n        white-space: nowrap;\n    }\n\n\n    input[type=\"number\"] {\n        width: 75px;\n\n        padding: 5px;\n\n        text-align: right;\n\n        border-radius: 4px;\n\n        border: 1px solid #777;\n\n        background: white;\n    }\n\n\n    .buttons {\n        display: grid;\n\n        grid-template-columns:\n            1fr 1fr;\n\n        gap: 8px;\n\n        margin-top: 18px;\n    }\n\n\n    .buttons button {\n        padding: 11px;\n\n        cursor: pointer;\n\n        border-radius: 5px;\n\n        border: 1px solid #777;\n    }\n\n\n    .buttons button:hover {\n        filter: brightness(0.94);\n    }\n\n\n    .auto-button {\n        font-weight: bold;\n    }\n\n\n    .stop-button {\n        font-weight: bold;\n    }\n\n\n    /* Servo */\n\n    .servo-state {\n        font-weight: bold;\n    }\n\n\n    .servo-open {\n        color: #087c18;\n    }\n\n\n    .servo-close {\n        color: #b00000;\n    }\n\n\n    .servo-stop {\n        color: #b00000;\n    }\n\n\n    .servo-idle {\n        color: #555;\n    }\n\n\n    /* Automatika */\n\n    .auto-on {\n        color: #087c18;\n    }\n\n\n    .auto-off {\n        color: #b00000;\n    }\n</style><style>.kotel-panel .buttons button:disabled{opacity:.42;cursor:default}.kotel-panel .servo-alert{background:#991b1b;color:white;padding:8px;border-radius:4px}</style>",
+        "storeOutMessages": false,
+        "passthru": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "className": "",
+        "x": 610,
+        "y": 540,
+        "wires": [
+            [
+                "e54428722c114680"
+            ]
+        ]
+    },
+    {
+        "id": "d98d0c7a21d94046",
+        "type": "ui-template",
+        "z": "38deb868bd3540d6",
+        "group": "6b55a21868b738a1",
+        "page": "",
+        "ui": "",
+        "name": "Panel čerpadla",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<template>\n<div class=\"boiler-panel\">\n <div class=\"boiler-header\"><strong>Kotel – čerpadlo</strong><span>RO2.1</span></div>\n <div v-if=\"!fresh||s.fault\" class=\"boiler-alert\">{{ !fresh?'Stav není aktuální':s.fault }}</div>\n <div class=\"boiler-values\"><div>Výstup kotle<strong>{{ temperature(s.teplotaVystup) }}</strong></div><div>Vstup kotle<strong>{{ temperature(s.mixedTemperature) }}</strong></div></div>\n <div class=\"boiler-row\"><span>Čerpadlo — stav: <b>{{ s.feedback?(s.feedback.pump?'ZAP':'VYP'):'—' }}</b></span><div class=\"boiler-buttons\"><button class=\"on\" :disabled=\"!ready||s.feedback?.pump\" @click=\"command(true)\">ZAP</button><button class=\"off\" :disabled=\"!ready||!s.feedback?.pump\" @click=\"command(false)\">VYP</button></div></div>\n <div class=\"boiler-row\"><span>Regulace serva</span><b>{{ s.auto?'AUTOMATIKA':'RUČNĚ' }}</b></div>\n</div>\n</template>\n<script>\nexport default{data(){return{s:{},receivedAt:0,clock:Date.now(),timer:null}},computed:{fresh(){return this.receivedAt>0&&this.clock-this.receivedAt<5000},ready(){return this.fresh&&!!this.s.feedback&&!this.s.auto&&!this.s.locked&&!this.s.busy}},watch:{msg:{handler(m){if(m?.topic==='servo-status'&&m.payload){this.s=m.payload;this.receivedAt=Date.now();this.clock=this.receivedAt;}},deep:true}},mounted(){this.timer=setInterval(()=>{this.clock=Date.now()},1000)},unmounted(){clearInterval(this.timer)},methods:{temperature(x){return typeof x==='number'&&Number.isFinite(x)?x.toFixed(1)+' °C':'CHYBA'},command(on){if(!this.ready)return;if(on||window.confirm('Je bezpečné zastavit oběh kotle?'))this.send({topic:'pump-command',payload:{on,confirmed:true}})}}}\n</script>\n<style>\n    .boiler-panel {\n        padding: 12px;\n    }\n\n    .boiler-panel .boiler-header,\n    .boiler-panel .boiler-row {\n        display: flex;\n        align-items: center;\n        justify-content: space-between;\n        gap: 12px;\n        padding: 12px 0;\n    }\n\n    .boiler-panel .boiler-row {\n        border-bottom: 1px solid #8884;\n        flex-wrap: wrap;\n    }\n\n    .boiler-panel .boiler-values {\n        display: grid;\n        grid-template-columns: repeat(3, 1fr);\n        gap: 10px;\n        margin: 12px 0;\n    }\n\n    .boiler-panel .boiler-values>div {\n        padding: 14px 8px;\n        background: #64748b22;\n        border-radius: 8px;\n        text-align: center;\n    }\n\n    .boiler-panel .boiler-values strong {\n        display: block;\n        margin-top: 6px;\n        font-size: 1.35rem;\n    }\n\n    .boiler-panel .boiler-buttons {\n        display: flex;\n        gap: 8px;\n    }\n\n    .boiler-panel button {\n        min-height: 46px;\n        padding: 10px 16px;\n        border: 1px solid #64748b;\n        border-radius: 6px;\n        background: #334155;\n        color: white;\n        cursor: pointer;\n        font-weight: 600;\n    }\n\n    .boiler-panel button.selected,\n    .boiler-panel button.on {\n        background: #166534;\n    }\n\n    .boiler-panel button.manual {\n        background: #a16207;\n    }\n\n    .boiler-panel button.off {\n        background: #991b1b;\n    }\n\n    .boiler-panel button:disabled {\n        opacity: 0.35;\n        cursor: default;\n    }\n\n    .boiler-panel .boiler-start {\n        width: 100%;\n        margin-top: 18px;\n        background: #1d4ed8;\n    }\n\n    .boiler-panel .boiler-alert {\n        padding: 12px;\n        margin: 8px 0;\n        border-radius: 6px;\n        background: #991b1b;\n        color: white;\n        font-weight: bold;\n    }\n\n    .boiler-panel .boiler-note {\n        padding: 12px 0;\n        font-size: 0.9rem;\n    }\n</style><style>.boiler-panel .boiler-values{grid-template-columns:repeat(2,1fr)}</style>",
+        "storeOutMessages": false,
+        "passthru": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "className": "",
+        "x": 300,
+        "y": 540,
+        "wires": [
+            [
+                "e54428722c114680"
+            ]
+        ]
+    }
+]
