@@ -1,0 +1,14 @@
+{
+    "name": "BlucinaHeatingControl",
+    "description": "Řízení tepla - J.P. Blučina",
+    "version": "0.0.1",
+    "dependencies": {
+        "@flowfuse/node-red-dashboard": "1.41.0"
+    },
+    "node-red": {
+        "settings": {
+            "flowFile": "flows.json",
+            "credentialsFile": "flows_cred.json"
+        }
+    }
+}
